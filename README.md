@@ -30,7 +30,7 @@ Ne publiez jamais le fichier `.env` ni les données locales SQLite. Configurez l
 
 ## Déploiement sur Vercel
 
-Vercel détecte automatiquement Next.js : aucun fichier `_config.yml` ni `vercel.json` n’est nécessaire.
+Le fichier `vercel.json` force le framework Next.js et la commande de build `npm run build`. Aucun fichier `_config.yml` n’est nécessaire.
 
 1. Poussez la branche `main` sur GitHub.
 2. Dans Vercel, choisissez **Add New → Project**, puis importez `ephra68/GlobalAdvancedConsulting`.
