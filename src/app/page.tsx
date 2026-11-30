@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
 import { PhotoCredit } from "@/components/PhotoCredit";
+import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { sectors } from "@/data/site";
 
@@ -76,35 +76,7 @@ const articles = [
 export default function Home() {
   return (
     <main className="site-shell min-h-screen text-[var(--ink)]">
-      <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <Link href="/" aria-label="Accueil GLOBAL AC" className="flex items-center">
-            <Logo compact />
-          </Link>
-
-          <nav className="hidden items-center gap-7 text-sm font-medium text-slate-700 md:flex">
-            {[
-              { label: "Accueil", href: "/" },
-              { label: "À propos", href: "/a-propos" },
-              { label: "Services", href: "/services" },
-              { label: "Secteurs", href: "/secteurs" },
-              { label: "Projets", href: "/projets" },
-              { label: "Formations", href: "/formations" },
-              { label: "Actualités", href: "/actualites" },
-              { label: "Contact", href: "/contact" },
-            ].map((item) => (
-              <Link key={item.label} href={item.href} className="transition hover:text-[var(--brand-600)]">
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-
-          <Link href="/contact" className="header-contact-button">
-            Nous contacter
-            <span className="header-contact-icon" aria-hidden="true">→</span>
-          </Link>
-        </div>
-      </header>
+      <SiteHeader />
 
       <section className="home-hero relative overflow-hidden border-b border-slate-200/80">
         <img
@@ -160,7 +132,7 @@ export default function Home() {
                 <img
                   src="https://images.unsplash.com/photo-1509099381441-ea3c0cf98b94?auto=format&fit=crop&w=1200&q=80"
                   alt="Agricultrice travaillant dans un champ tropical"
-                  className="h-[420px] w-full object-cover sm:h-[540px]"
+                  className="h-[280px] w-full object-cover sm:h-[380px] lg:h-[420px]"
                 />
               </div>
             </div>

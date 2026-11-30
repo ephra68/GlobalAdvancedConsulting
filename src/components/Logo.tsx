@@ -10,7 +10,7 @@ export function Logo({ compact = false }: LogoProps) {
       <img
         src={imagePath}
         alt="GLOBAL Advanced Consulting"
-        className={compact ? "h-28 w-auto object-contain" : "h-20 w-auto object-contain sm:h-24"}
+        className={compact ? "h-14 w-auto object-contain sm:h-16" : "h-20 w-auto object-contain sm:h-24"}
       />
     </div>
   );

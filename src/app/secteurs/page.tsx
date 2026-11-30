@@ -1,26 +1,13 @@
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
 import { PhotoCredit } from "@/components/PhotoCredit";
+import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { sectors } from "@/data/site";
 
 export default function SectorsPage() {
   return (
     <main className="site-shell min-h-screen text-[var(--ink)]">
-      <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <Link href="/" aria-label="Accueil GLOBAL AC">
-            <Logo compact />
-          </Link>
-          <nav className="hidden items-center gap-6 text-sm font-medium text-slate-700 md:flex">
-            <Link href="/a-propos">À propos</Link>
-            <Link href="/services">Services</Link>
-            <Link href="/projets">Projets</Link>
-            <Link href="/formations">Formations</Link>
-            <Link href="/contact">Contact</Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <section className="subpage-hero py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

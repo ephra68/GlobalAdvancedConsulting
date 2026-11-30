@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, useState } from "react";
 
-import { Logo } from "@/components/Logo";
+import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
 const initialForm = {
@@ -63,20 +62,7 @@ export default function ContactPage() {
 
   return (
     <main className="site-shell min-h-screen text-[var(--ink)]">
-      <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <Link href="/" aria-label="Accueil GLOBAL AC">
-            <Logo compact />
-          </Link>
-          <nav className="hidden items-center gap-6 text-sm font-medium text-slate-700 md:flex">
-            <Link href="/a-propos">À propos</Link>
-            <Link href="/services">Services</Link>
-            <Link href="/secteurs">Secteurs</Link>
-            <Link href="/projets">Projets</Link>
-            <Link href="/formations">Formations</Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <section className="page-hero mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="contact-panel grid gap-8 rounded-[36px] p-7 lg:grid-cols-[1fr_1.15fr] lg:p-10">

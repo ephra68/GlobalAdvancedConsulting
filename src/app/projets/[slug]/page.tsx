@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
+import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { projects } from "@/data/site";
 
@@ -22,19 +22,7 @@ export default async function ProjectDetailPage({
 
   return (
     <main className="site-shell min-h-screen text-[var(--ink)]">
-      <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <Link href="/" aria-label="Accueil GLOBAL AC">
-            <Logo compact />
-          </Link>
-          <nav className="hidden items-center gap-6 text-sm font-medium text-slate-700 md:flex">
-            <Link href="/projets">Projets</Link>
-            <Link href="/services">Services</Link>
-            <Link href="/secteurs">Secteurs</Link>
-            <Link href="/contact">Contact</Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <section className="page-hero mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="detail-image-frame overflow-hidden rounded-[34px] p-4">
