@@ -27,3 +27,13 @@ npm run start
 ```
 
 Ne publiez jamais le fichier `.env` ni les données locales SQLite. Configurez les variables d’environnement dans l’hébergeur lors du déploiement.
+
+## Déploiement sur Vercel
+
+Vercel détecte automatiquement Next.js : aucun fichier `_config.yml` ni `vercel.json` n’est nécessaire.
+
+1. Poussez la branche `main` sur GitHub.
+2. Dans Vercel, choisissez **Add New → Project**, puis importez `ephra68/GlobalAdvancedConsulting`.
+3. Gardez le répertoire racine par défaut et lancez le déploiement. Vercel utilise `npm run build`.
+
+La vitrine publique ne nécessite pas de variables d’environnement pour s’afficher. L’administration et l’enregistrement du formulaire de contact utilisent actuellement une base SQLite locale; ils ne sont pas prêts à fonctionner sur Vercel sans migration vers une base de données hébergée. N’activez pas ces fonctions en production avant cette migration et la configuration des variables admin et e-mail.
