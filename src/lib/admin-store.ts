@@ -3,7 +3,19 @@ import path from "path";
 
 import Database from "better-sqlite3";
 
-import { news, projects, sectors, services, trainings } from "@/data/site";
+import {
+  news,
+  projects,
+  sectors,
+  services,
+  trainings,
+  type NewsItem,
+  type Project,
+  type Sector,
+  type Service,
+  type Testimonial,
+  type Training,
+} from "@/data/site";
 
 export const resourceNames = [
   "services",
@@ -11,17 +23,19 @@ export const resourceNames = [
   "projects",
   "trainings",
   "news",
+  "reviews",
   "messages",
 ] as const;
 
 export type ResourceName = (typeof resourceNames)[number];
 
 export type AdminStore = {
-  services: Array<Record<string, unknown>>;
-  sectors: Array<Record<string, unknown>>;
-  projects: Array<Record<string, unknown>>;
-  trainings: Array<Record<string, unknown>>;
-  news: Array<Record<string, unknown>>;
+  services: Service[];
+  sectors: Sector[];
+  projects: Project[];
+  trainings: Training[];
+  news: NewsItem[];
+  reviews: Testimonial[];
   messages: Array<Record<string, unknown>>;
   settings: {
     phone: string;
@@ -43,10 +57,8 @@ const initialStore: AdminStore = {
   projects,
   trainings,
   news,
-  messages: [
-    { id: "msg-1", name: "M. Ali", email: "ali@email.com", subject: "Demande de devis", message: "Bonjour, nous souhaitons un accompagnement pour notre transformation numérique.", createdAt: "2026-11-01" },
-    { id: "msg-2", name: "Mme Binti", email: "binti@email.com", subject: "Partenariat", message: "Nous aimerions échanger sur un partenariat sur le secteur santé.", createdAt: "2026-11-08" },
-  ],
+  reviews: [],
+  messages: [],
   settings: {
     phone: "+235 66 10 28 28",
     email: "contact@global-ac.com",
@@ -82,7 +94,45 @@ function openDatabase() {
       value TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS store_metadata (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
   `);
+
+  const seeded = db.prepare("SELECT value FROM store_metadata WHERE key = ?").get("catalogs_seeded");
+  if (!seeded) {
+    const seedCatalog = db.prepare(
+      "INSERT INTO site_entries (resource, item_id, payload) VALUES (?, ?, ?)",
+    );
+    const countForResource = db.prepare(
+      "SELECT COUNT(*) AS count FROM site_entries WHERE resource = ?",
+    );
+
+    db.transaction(() => {
+      for (const resource of resourceNames) {
+        if (resource === "messages" || resource === "reviews") continue;
+        const row = countForResource.get(resource) as { count: number };
+        if (row.count > 0) continue;
+
+        const items = initialStore[resource] as Array<Record<string, unknown>>;
+        for (const item of items) {
+          const itemId = `${resource}-${String(item.slug)}`;
+          seedCatalog.run(
+            resource,
+            itemId,
+            JSON.stringify({ ...item, id: itemId, status: "published" }),
+          );
+        }
+      }
+
+      db.prepare("INSERT INTO store_metadata (key, value) VALUES (?, ?)").run(
+        "catalogs_seeded",
+        new Date().toISOString(),
+      );
+    })();
+  }
+
   return db;
 }
 
@@ -112,7 +162,9 @@ export async function readStore(): Promise<AdminStore> {
     const settingsRows = db.prepare("SELECT key, value FROM settings").all() as Array<{ key: string; value: string }>;
 
     const store = { ...initialStore } as AdminStore;
-    const grouped = Object.fromEntries(resourceNames.map((resource) => [resource, [] as Array<Record<string, unknown>>]));
+    const grouped = Object.fromEntries(
+      resourceNames.map((resource) => [resource, [] as Array<Record<string, unknown>>]),
+    );
 
     for (const row of rows) {
       grouped[row.resource] ??= [];

@@ -23,6 +23,7 @@
 # misc
 .DS_Store
 *.pem
+/GitHub-Copilot-linux-x64.AppImage
 
 # debug
 npm-debug.log*

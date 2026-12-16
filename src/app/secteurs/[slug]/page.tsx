@@ -1,21 +1,36 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { PhotoCredit } from "@/components/PhotoCredit";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { sectors } from "@/data/site";
+import { getPublicCatalog } from "@/lib/public-content";
 
 export function generateStaticParams() {
   return sectors.map((sector) => ({ slug: sector.slug }));
 }
 
-export default async function SectorDetailPage({
+export default function SectorDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<p className="p-8 text-center">Chargement du secteur…</p>}>
+      <SectorDetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function SectorDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const sector = sectors.find((item) => item.slug === slug);
+  const catalog = await getPublicCatalog("sectors");
+  const sector = catalog.find((item) => item.slug === slug);
 
   if (!sector) {
     notFound();

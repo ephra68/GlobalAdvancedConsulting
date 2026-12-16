@@ -308,6 +308,26 @@ select {
   }
 }
 
+.site-shell .approach-card {
+  animation: card-reveal 3s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  animation-timeline: auto;
+  animation-range: normal;
+}
+
+.site-shell .approach-card:nth-child(2) {
+  animation-delay: 3s;
+}
+
+.site-shell .approach-card:nth-child(3) {
+  animation-delay: 6s;
+}
+
+.site-shell .stagger-card {
+  animation: card-reveal 3s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  animation-timeline: auto;
+  animation-range: normal;
+}
+
 .section-tag {
   margin: 0;
   text-align: center;

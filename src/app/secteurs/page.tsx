@@ -1,10 +1,21 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { PhotoCredit } from "@/components/PhotoCredit";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { sectors } from "@/data/site";
+import { getPublicCatalog } from "@/lib/public-content";
 
 export default function SectorsPage() {
+  return (
+    <Suspense fallback={<p className="p-8 text-center">Chargement des secteurs…</p>}>
+      <SectorsContent />
+    </Suspense>
+  );
+}
+
+async function SectorsContent() {
+  const sectors = await getPublicCatalog("sectors");
+
   return (
     <main className="site-shell min-h-screen text-[var(--ink)]">
       <SiteHeader />
@@ -28,8 +39,8 @@ export default function SectorsPage() {
         </div>
 
         <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-          {sectors.map((sector) => (
-            <article key={sector.slug} className="sector-card group overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm">
+          {sectors.map((sector, index) => (
+            <article key={sector.slug} className="stagger-card sector-card group overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm" style={{ animationDelay: `${index * 3}s` }}>
               <div className="sector-card-media overflow-hidden">
                 <img src={sector.image} alt={sector.imageAlt} className="h-56 w-full object-cover transition duration-500 group-hover:scale-105" />
               </div>

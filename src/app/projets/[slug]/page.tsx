@@ -1,20 +1,35 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { projects } from "@/data/site";
+import { getPublicCatalog } from "@/lib/public-content";
 
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
 }
 
-export default async function ProjectDetailPage({
+export default function ProjectDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<p className="p-8 text-center">Chargement du projet…</p>}>
+      <ProjectDetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProjectDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = projects.find((item) => item.slug === slug);
+  const catalog = await getPublicCatalog("projects");
+  const project = catalog.find((item) => item.slug === slug);
 
   if (!project) {
     notFound();
@@ -33,7 +48,7 @@ export default async function ProjectDetailPage({
             <p className="section-tag">Projet</p>
             <h1 className="mt-3 text-4xl font-black tracking-[-0.05em] text-[var(--brand-900)]">{project.title}</h1>
             <p className="mt-6 text-lg leading-8 text-[var(--muted)]">
-              Une réalisation pensée pour renforcer la performance, l’efficacité opérationnelle et la valeur organisationnelle.
+              {project.description ?? "Une réalisation pensée pour renforcer la performance, l’efficacité opérationnelle et la valeur organisationnelle."}
             </p>
           </div>
 

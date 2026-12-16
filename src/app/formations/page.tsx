@@ -1,9 +1,20 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { trainings } from "@/data/site";
+import { getPublicCatalog } from "@/lib/public-content";
 
 export default function TrainingsPage() {
+  return (
+    <Suspense fallback={<p className="p-8 text-center">Chargement des formations…</p>}>
+      <TrainingsContent />
+    </Suspense>
+  );
+}
+
+async function TrainingsContent() {
+  const trainings = await getPublicCatalog("trainings");
+
   return (
     <main className="site-shell min-h-screen text-[var(--ink)]">
       <SiteHeader />
@@ -27,8 +38,8 @@ export default function TrainingsPage() {
         </div>
 
         <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-          {trainings.map((training) => (
-            <article key={training.slug} className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(0,33,137,0.12)]">
+          {trainings.map((training, index) => (
+            <article key={training.slug} className="stagger-card rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(0,33,137,0.12)]" style={{ animationDelay: `${index * 3}s` }}>
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--brand-900)] text-lg font-bold text-white">✓</div>
               <h2 className="text-xl font-black text-[var(--brand-900)]">{training.title}</h2>
               <p className="mt-3 text-sm leading-6 text-[var(--muted)]">{training.description}</p>

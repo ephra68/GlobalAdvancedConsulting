@@ -1,9 +1,20 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { projects } from "@/data/site";
+import { getPublicCatalog } from "@/lib/public-content";
 
 export default function ProjectsPage() {
+  return (
+    <Suspense fallback={<p className="p-8 text-center">Chargement des projets…</p>}>
+      <ProjectsContent />
+    </Suspense>
+  );
+}
+
+async function ProjectsContent() {
+  const projects = await getPublicCatalog("projects");
+
   return (
     <main className="site-shell min-h-screen text-[var(--ink)]">
       <SiteHeader />
@@ -27,8 +38,8 @@ export default function ProjectsPage() {
         </div>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {projects.map((project) => (
-            <article key={project.slug} className="overflow-hidden rounded-[30px] bg-white shadow-[var(--shadow-soft)]">
+          {projects.map((project, index) => (
+            <article key={project.slug} className="stagger-card overflow-hidden rounded-[30px] bg-white shadow-[var(--shadow-soft)]" style={{ animationDelay: `${index * 3}s` }}>
               <img src={project.image} alt={project.title} className="h-64 w-full object-cover" />
               <div className="p-6">
                 <span className="inline-flex rounded-full bg-[var(--surface)] px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.18em] text-[var(--brand-600)]">

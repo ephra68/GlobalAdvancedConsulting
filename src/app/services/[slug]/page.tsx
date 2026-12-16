@@ -1,20 +1,35 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { services } from "@/data/site";
+import { getPublicCatalog } from "@/lib/public-content";
 
 export function generateStaticParams() {
   return services.map((service) => ({ slug: service.slug }));
 }
 
-export default async function ServiceDetailPage({
+export default function ServiceDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<p className="p-8 text-center">Chargement du service…</p>}>
+      <ServiceDetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ServiceDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const service = services.find((item) => item.slug === slug);
+  const catalog = await getPublicCatalog("services");
+  const service = catalog.find((item) => item.slug === slug);
 
   if (!service) {
     notFound();

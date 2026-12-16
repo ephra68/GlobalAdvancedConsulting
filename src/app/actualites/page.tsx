@@ -1,9 +1,20 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { news } from "@/data/site";
+import { getPublicCatalog } from "@/lib/public-content";
 
 export default function NewsPage() {
+  return (
+    <Suspense fallback={<p className="p-8 text-center">Chargement des actualités…</p>}>
+      <NewsContent />
+    </Suspense>
+  );
+}
+
+async function NewsContent() {
+  const news = await getPublicCatalog("news");
+
   return (
     <main className="site-shell min-h-screen text-[var(--ink)]">
       <SiteHeader />
@@ -27,8 +38,8 @@ export default function NewsPage() {
         </div>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {news.map((item) => (
-            <article key={item.slug} className="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-sm">
+          {news.map((item, index) => (
+            <article key={item.slug} className="stagger-card overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-sm" style={{ animationDelay: `${index * 3}s` }}>
               <div className="relative">
                 <img src={item.image} alt={item.title} className="h-60 w-full object-cover" />
                 <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[var(--brand-900)] shadow-sm">

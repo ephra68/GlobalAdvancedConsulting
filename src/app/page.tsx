@@ -1,8 +1,9 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { PhotoCredit } from "@/components/PhotoCredit";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { sectors } from "@/data/site";
+import { getPublicContent } from "@/lib/public-content";
 
 const values = [
   { title: "Expertise", text: "Des compétences pointues et éprouvées.", icon: "◈" },
@@ -30,50 +31,17 @@ const approach = [
   },
 ];
 
-const projects = [
-  {
-    title: "Numérisation des services publics",
-    category: "Public",
-    image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    title: "Étude d’impact environnemental",
-    category: "Environnement",
-    image: "https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    title: "Infrastructure numérique",
-    category: "Technologie",
-    image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=80",
-  },
-];
-
-const formations = [
-  "Informatique & Digital",
-  "Gestion de Projet",
-  "Cybersécurité",
-  "Analyse des Données",
-];
-
-const articles = [
-  {
-    date: "25 Sep",
-    title: "Séminaire d’innovation agricole au Tchad",
-    image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    date: "18 Sep",
-    title: "Partenariat stratégique pour un numérique inclusif",
-    image: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    date: "10 Sep",
-    title: "L’IA au service du développement",
-    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80",
-  },
-];
-
 export default function Home() {
+  return (
+    <Suspense fallback={<p className="p-8 text-center">Chargement du site…</p>}>
+      <HomeContent />
+    </Suspense>
+  );
+}
+
+async function HomeContent() {
+  const { sectors, projects, trainings, news, reviews } = await getPublicContent();
+
   return (
     <main className="site-shell min-h-screen text-[var(--ink)]">
       <SiteHeader />
@@ -172,7 +140,7 @@ export default function Home() {
 
           <div className="grid gap-5 md:grid-cols-3">
             {approach.map((item) => (
-              <article key={item.title} className="rounded-[28px] border border-slate-200 bg-slate-50 p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(0,33,137,0.12)]">
+              <article key={item.title} className="approach-card rounded-[28px] border border-slate-200 bg-slate-50 p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(0,33,137,0.12)]">
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--brand-900)] text-xl text-white">
                   {item.icon}
                 </div>
@@ -196,8 +164,8 @@ export default function Home() {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {sectors.map((sector) => (
-            <article key={sector.slug} className="sector-card group overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm">
+          {sectors.map((sector, index) => (
+            <article key={sector.slug} className="stagger-card sector-card group overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm" style={{ animationDelay: `${index * 3}s` }}>
               <Link href={`/secteurs/${sector.slug}`} className="flex flex-1 flex-col">
                 <div className="sector-card-media overflow-hidden">
                   <img src={sector.image} alt={sector.imageAlt} className="h-56 w-full object-cover transition duration-500 group-hover:scale-105" />
@@ -233,15 +201,15 @@ export default function Home() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-3">
-            {projects.map((project) => (
-              <article key={project.title} className="overflow-hidden rounded-[30px] bg-white shadow-[var(--shadow-soft)]">
+            {projects.slice(0, 3).map((project, index) => (
+              <article key={project.title} className="stagger-card overflow-hidden rounded-[30px] bg-white shadow-[var(--shadow-soft)]" style={{ animationDelay: `${index * 3}s` }}>
                 <img src={project.image} alt={project.title} className="h-64 w-full object-cover" />
                 <div className="p-6">
                   <span className="inline-flex rounded-full bg-[var(--surface)] px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[var(--brand-600)]">
                     {project.category}
                   </span>
                   <h3 className="mt-4 text-2xl font-black leading-tight text-[var(--brand-900)]">{project.title}</h3>
-                  <Link href="/projets" className="link-arrow mt-5 inline-flex items-center gap-2 font-semibold text-[var(--brand-600)]">
+                  <Link href={`/projets/${project.slug}`} className="link-arrow mt-5 inline-flex items-center gap-2 font-semibold text-[var(--brand-600)]">
                     Voir le projet <span aria-hidden="true">→</span>
                   </Link>
                 </div>
@@ -261,17 +229,17 @@ export default function Home() {
 
         <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
           <div className="grid gap-4 sm:grid-cols-2">
-            {formations.map((training) => (
-              <div key={training} className="rounded-[22px] border border-slate-200 bg-white p-5 shadow-sm">
+            {trainings.slice(0, 4).map((training, index) => (
+              <Link key={training.slug} href={`/formations/${training.slug}`} className="stagger-card rounded-[22px] border border-slate-200 bg-white p-5 shadow-sm" style={{ animationDelay: `${index * 3}s` }}>
                 <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--brand-900)] text-sm font-bold text-white">
                   ✓
                 </div>
-                <p className="text-lg font-bold text-[var(--brand-900)]">{training}</p>
-              </div>
+                <p className="text-lg font-bold text-[var(--brand-900)]">{training.title}</p>
+              </Link>
             ))}
           </div>
 
-          <div className="overflow-hidden rounded-[30px] bg-gradient-to-br from-[var(--brand-900)] via-[var(--brand-600)] to-[var(--brand-400)] p-8 text-white shadow-[var(--shadow-strong)]">
+          <div className="stagger-card overflow-hidden rounded-[30px] bg-gradient-to-br from-[var(--brand-900)] via-[var(--brand-600)] to-[var(--brand-400)] p-8 text-white shadow-[var(--shadow-strong)]" style={{ animationDelay: `${trainings.slice(0, 4).length * 3}s` }}>
             <p className="text-sm uppercase tracking-[0.22em] text-white/75">Formations</p>
             <h3 className="mt-4 text-3xl font-black tracking-[-0.04em]">Poursuivre votre montée en compétence.</h3>
             <p className="mt-4 text-white/80">Des programmes concrets, pratiques et adaptés aux enjeux de performance de vos équipes.</p>
@@ -295,8 +263,8 @@ export default function Home() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-3">
-            {articles.map((article) => (
-              <article key={article.title} className="overflow-hidden rounded-[30px] border border-slate-200 bg-slate-50 shadow-sm">
+            {news.slice(0, 3).map((article, index) => (
+              <article key={article.title} className="stagger-card overflow-hidden rounded-[30px] border border-slate-200 bg-slate-50 shadow-sm" style={{ animationDelay: `${index * 3}s` }}>
                 <div className="relative">
                   <img src={article.image} alt={article.title} className="h-60 w-full object-cover" />
                   <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[var(--brand-900)] shadow-sm">
@@ -305,7 +273,7 @@ export default function Home() {
                 </div>
                 <div className="p-6">
                   <h3 className="text-2xl font-black leading-tight text-[var(--brand-900)]">{article.title}</h3>
-                  <Link href="/actualites" className="link-arrow mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand-600)]">
+                  <Link href={`/actualites/${article.slug}`} className="link-arrow mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand-600)]">
                     Lire plus <span aria-hidden="true">→</span>
                   </Link>
                 </div>
@@ -314,6 +282,30 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {reviews.length > 0 && (
+        <section className="bg-white py-16 sm:py-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-10 text-center">
+              <p className="section-tag">Témoignages</p>
+              <h2 className="mt-3 section-title">La parole à nos clients et partenaires.</h2>
+            </div>
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {reviews.slice(0, 3).map((review, index) => (
+                <figure key={review.id} className="stagger-card rounded-[28px] border border-slate-200 bg-slate-50 p-6" style={{ animationDelay: `${index * 3}s` }}>
+                  <blockquote className="text-base leading-7 text-[var(--muted)]">« {review.quote} »</blockquote>
+                  <figcaption className="mt-5 border-t border-slate-200 pt-4">
+                    <div className="font-bold text-[var(--brand-900)]">{review.name}</div>
+                    <div className="mt-1 text-sm text-slate-600">
+                      {[review.role, review.organization].filter(Boolean).join(" · ")}
+                    </div>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section id="contact" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="contact-panel grid gap-8 rounded-[36px] p-7 lg:grid-cols-[1fr_1.15fr] lg:p-10">
@@ -363,8 +355,8 @@ export default function Home() {
             <h2 className="mt-3 section-title">Les principes qui guident chaque mission.</h2>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {values.map((item) => (
-              <article key={item.title} className="flex h-full flex-col rounded-[26px] border border-slate-200 bg-white p-5 shadow-sm">
+            {values.map((item, index) => (
+              <article key={item.title} className="stagger-card flex h-full flex-col rounded-[26px] border border-slate-200 bg-white p-5 shadow-sm" style={{ animationDelay: `${index * 3}s` }}>
                 <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--brand-900)] text-lg text-white">
                   {item.icon}
                 </div>

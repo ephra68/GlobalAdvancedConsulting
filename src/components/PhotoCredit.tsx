@@ -16,7 +16,7 @@ export function PhotoCredit({ credit }: { credit: PhotoCreditDetails }) {
         rel="noreferrer"
         className="underline underline-offset-2"
       >
-        Wikimedia Commons
+        Source de l’image
       </a>
       {" · Licence "}
       <a

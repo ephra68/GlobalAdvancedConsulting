@@ -1,20 +1,35 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { trainings } from "@/data/site";
+import { getPublicCatalog } from "@/lib/public-content";
 
 export function generateStaticParams() {
   return trainings.map((training) => ({ slug: training.slug }));
 }
 
-export default async function TrainingDetailPage({
+export default function TrainingDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<p className="p-8 text-center">Chargement de la formation…</p>}>
+      <TrainingDetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function TrainingDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const training = trainings.find((item) => item.slug === slug);
+  const catalog = await getPublicCatalog("trainings");
+  const training = catalog.find((item) => item.slug === slug);
 
   if (!training) {
     notFound();

@@ -1,20 +1,35 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { news } from "@/data/site";
+import { getPublicCatalog } from "@/lib/public-content";
 
 export function generateStaticParams() {
   return news.map((item) => ({ slug: item.slug }));
 }
 
-export default async function NewsDetailPage({
+export default function NewsDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<p className="p-8 text-center">Chargement de l’actualité…</p>}>
+      <NewsDetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function NewsDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = news.find((item) => item.slug === slug);
+  const catalog = await getPublicCatalog("news");
+  const post = catalog.find((item) => item.slug === slug);
 
   if (!post) {
     notFound();
@@ -34,8 +49,8 @@ export default async function NewsDetailPage({
               {post.date}
             </div>
             <h1 className="mt-4 text-4xl font-black tracking-[-0.05em] text-[var(--brand-900)]">{post.title}</h1>
-            <p className="mt-6 text-lg leading-8 text-[var(--muted)]">
-              Une publication d’actualité qui met en avant les initiatives, les partenariats et les réflexions qui déplacent l’impact de nos missions.
+            <p className="mt-6 whitespace-pre-line text-lg leading-8 text-[var(--muted)]">
+              {post.content ?? post.excerpt ?? "Une publication d’actualité qui met en avant les initiatives, les partenariats et les réflexions qui déplacent l’impact de nos missions."}
             </p>
           </div>
 

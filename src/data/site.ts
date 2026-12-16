@@ -1,4 +1,76 @@
-export const services = [
+export type PublishStatus = "draft" | "published";
+
+export type Service = {
+  id?: string;
+  status?: PublishStatus;
+  slug: string;
+  title: string;
+  short: string;
+  description: string;
+  icon: string;
+  image: string;
+  bullets: string[];
+};
+
+export type ImageCredit = {
+  title: string;
+  author: string;
+  license: string;
+  licenseUrl: string;
+  sourceUrl: string;
+};
+
+export type Sector = {
+  id?: string;
+  status?: PublishStatus;
+  slug: string;
+  title: string;
+  description: string;
+  image: string;
+  imageAlt: string;
+  imageCredit?: ImageCredit;
+};
+
+export type Project = {
+  id?: string;
+  status?: PublishStatus;
+  slug: string;
+  title: string;
+  category: string;
+  image: string;
+  description?: string;
+};
+
+export type Training = {
+  id?: string;
+  status?: PublishStatus;
+  slug: string;
+  title: string;
+  description: string;
+};
+
+export type NewsItem = {
+  id?: string;
+  status?: PublishStatus;
+  slug: string;
+  title: string;
+  date: string;
+  image: string;
+  excerpt?: string;
+  content?: string;
+};
+
+export type Testimonial = {
+  id: string;
+  status: PublishStatus;
+  name: string;
+  role: string;
+  organization: string;
+  quote: string;
+  consent: boolean;
+};
+
+export const services: Service[] = [
   {
     slug: "assistance-technique",
     title: "Assistance technique",
@@ -89,7 +161,7 @@ export const services = [
   },
 ];
 
-export const sectors = [
+export const sectors: Sector[] = [
   {
     slug: "agroalimentaire",
     title: "Agroalimentaire",
@@ -194,7 +266,7 @@ export const sectors = [
   },
 ];
 
-export const projects = [
+export const projects: Project[] = [
   {
     slug: "digitalisation-services-publics",
     title: "Digitalisation des services publics",
@@ -218,7 +290,7 @@ export const projects = [
   },
 ];
 
-export const trainings = [
+export const trainings: Training[] = [
   {
     slug: "informatique-digital",
     title: "Informatique & Digital",
@@ -241,7 +313,7 @@ export const trainings = [
   },
 ];
 
-export const news = [
+export const news: NewsItem[] = [
   {
     slug: "seminaire-innovation-agricole",
     title: "Séminaire d’innovation agricole au Tchad",

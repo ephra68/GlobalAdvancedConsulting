@@ -3,6 +3,13 @@ import { NextResponse } from "next/server";
 import { comparePasswords, createSessionCookie, getAdminCredentials, getRequestSession } from "@/lib/auth";
 
 export async function POST(request: Request) {
+  if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD || !process.env.ADMIN_SESSION_SECRET) {
+    return NextResponse.json(
+      { error: "Connexion admin non configurée. Renseignez ADMIN_EMAIL, ADMIN_PASSWORD et ADMIN_SESSION_SECRET dans .env." },
+      { status: 503 },
+    );
+  }
+
   const body = (await request.json()) as { email?: string; password?: string };
   const { email, password } = body;
   const credentials = getAdminCredentials();

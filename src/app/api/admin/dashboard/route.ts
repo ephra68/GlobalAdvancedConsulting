@@ -17,6 +17,7 @@ export async function GET(request: Request) {
       projects: store.projects.length,
       trainings: store.trainings.length,
       news: store.news.length,
+      reviews: store.reviews.length,
       messages: store.messages.length,
     },
   });
