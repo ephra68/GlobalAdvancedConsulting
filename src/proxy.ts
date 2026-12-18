@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { ADMIN_SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value ?? null;
   const session = await verifySessionToken(token);

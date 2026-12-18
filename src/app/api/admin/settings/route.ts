@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { readStore, writeStore } from "@/lib/admin-store";
+import { readStore, saveSettings } from "@/lib/admin-store";
 import { getRequestSession } from "@/lib/auth";
 
 export async function GET(request: Request) {
@@ -30,7 +30,7 @@ export async function PUT(request: Request) {
   };
   const store = await readStore();
   store.settings = { ...store.settings, ...(body.settings ?? {}) };
-  await writeStore(store);
+  await saveSettings(store.settings);
 
   return NextResponse.json({ ok: true, settings: store.settings });
 }

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { makeId, readStore, writeStore } from "@/lib/admin-store";
+import { createMessage, makeId } from "@/lib/admin-store";
 import { sendClientConfirmationEmail, sendContactNotification } from "@/lib/email";
 import { checkRateLimit, getClientIdentifier } from "@/lib/rate-limit";
 
@@ -49,8 +49,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const store = await readStore();
-    const messages = Array.isArray(store.messages) ? store.messages : [];
     const newMessage = {
       id: makeId("msg"),
       name,
@@ -61,9 +59,7 @@ export async function POST(request: Request) {
       createdAt: new Date().toISOString(),
     };
 
-    messages.push(newMessage);
-    store.messages = messages;
-    await writeStore(store);
+    await createMessage(newMessage);
 
     const adminEmailResult = await sendContactNotification({
       name,

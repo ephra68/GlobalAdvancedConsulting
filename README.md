@@ -1,6 +1,7 @@
 # GLOBAL Advanced Consulting
 
 Site institutionnel de GLOBAL Advanced Consulting, réalisé avec Next.js.
+Node.js requis : `^20.19.0`, `^22.12.0` ou `>=24.0.0`.
 
 ## Installation locale
 
@@ -9,15 +10,15 @@ npm ci
 cp .env.example .env
 ```
 
-Renseignez dans `.env` les identifiants admin et les paramètres e-mail. Choisissez un mot de passe admin unique et générez une clé de session aléatoire, par exemple avec `openssl rand -base64 32`.
-
-Lancez le serveur de développement :
+Renseignez `DATABASE_URL` avec l’URL Neon poolée et `DIRECT_URL` avec l’URL directe Neon. Configurez aussi les identifiants admin et le SMTP. Choisissez un mot de passe admin unique et générez une clé de session aléatoire, par exemple avec `openssl rand -base64 32`. Avant `npm run dev`, générez le client Prisma :
 
 ```bash
+npm run prisma:generate
 npm run dev
 ```
 
 Puis ouvrez [http://localhost:3000](http://localhost:3000).
+
 
 ## Administration et publication
 
@@ -29,7 +30,7 @@ Puis ouvrez [http://localhost:3000](http://localhost:3000).
 
 Les images peuvent être indiquées par une URL `https://` ou par un chemin local du dossier `public` (par exemple `/images/projet.jpg`). Utilisez uniquement des images dont vous avez les droits d’utilisation. Pour une image de secteur sous licence, renseignez aussi son auteur, sa licence et les liens vers sa source et sa licence afin que le crédit soit affiché sur le site.
 
-Le back-office et les messages sont enregistrés dans `src/data/global-ac.sqlite` (SQLite local ; le `DATABASE_URL` du schéma Prisma n’est pas utilisé par ce stockage). Sauvegardez ce fichier avant toute maintenance. L’hébergement Vercel configuré dans ce dépôt ne fournit pas de base SQLite persistante : la connexion admin, les avis et les modifications de catalogue ne doivent pas y être activés avant la migration vers une base de données hébergée et persistante.
+Les catalogues, réglages et messages sont stockés dans PostgreSQL via Prisma et Neon. Le fichier SQLite local ignoré par Git n’est utilisé que pour importer les anciennes données avec `npm run db:import:sqlite`. Exécutez cet import après la migration du schéma et avant la première requête du site sur Neon; le script refuse d’écraser une base déjà remplie.
 
 ## Vérification de production
 
@@ -42,10 +43,16 @@ Ne publiez jamais le fichier `.env` ni les données locales SQLite. Configurez l
 
 ## Déploiement sur Vercel
 
-Le fichier `vercel.json` force le framework Next.js et la commande de build `npm run build`. Aucun fichier `_config.yml` n’est nécessaire.
+Le fichier `vercel.json` force le framework Next.js et la commande de build `npm run build` (génération Prisma puis compilation Next.js). Aucun fichier `_config.yml` n’est nécessaire.
 
-1. Poussez la branche `main` sur GitHub.
-2. Dans Vercel, choisissez **Add New → Project**, puis importez `ephra68/GlobalAdvancedConsulting`.
-3. Gardez le répertoire racine par défaut et lancez le déploiement. Vercel utilise `npm run build`.
+Le stockage applicatif utilise maintenant Neon, mais un déploiement effectif reste conditionné à la création et à la configuration de la base Neon et des secrets de production.
 
-La vitrine publique ne nécessite pas de variables d’environnement pour s’afficher. L’administration et l’enregistrement du formulaire de contact utilisent actuellement une base SQLite locale; ils ne sont pas prêts à fonctionner sur Vercel sans migration vers une base de données hébergée. N’activez pas ces fonctions en production avant cette migration et la configuration des variables admin et e-mail.
+Avant le premier déploiement :
+
+1. Créez une base Neon et configurez dans Vercel `DATABASE_URL` (URL poolée) et `DIRECT_URL` (URL directe). Ajoutez aussi `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` et les variables `MAIL_*` requises. Ne placez aucun secret dans le dépôt.
+2. Depuis un environnement muni de `DIRECT_URL`, exécutez `npm run prisma:generate` puis `npm run prisma:migrate:deploy` pour créer les tables.
+3. Si vous devez conserver le contenu SQLite existant, renseignez `DATABASE_URL` localement, exécutez `npm run db:import:sqlite` avant toute requête vers la nouvelle base, puis vérifiez les nombres de fiches et messages dans l’admin.
+4. Importez le dépôt `ephra68/GlobalAdvancedConsulting` dans Vercel et gardez le répertoire racine du dépôt (`.`).
+5. Déployez, puis testez les pages publiques, la connexion admin, les opérations CRUD, la persistance après redéploiement et l’envoi réel du formulaire de contact.
+
+Utilisez `npm run prisma:push` uniquement pour le prototypage; en production, appliquez les migrations versionnées avec `npm run prisma:migrate:deploy`.

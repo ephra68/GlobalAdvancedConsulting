@@ -1,6 +1,14 @@
 import { NextResponse } from "next/server";
 
-import { makeId, readStore, resourceNames, writeStore } from "@/lib/admin-store";
+import {
+  deleteItem,
+  deleteMessage,
+  insertItem,
+  makeId,
+  readStore,
+  resourceNames,
+  updateItem,
+} from "@/lib/admin-store";
 import { getRequestSession } from "@/lib/auth";
 
 type EditableResource = Exclude<(typeof resourceNames)[number], "messages">;
@@ -192,8 +200,7 @@ export async function POST(
   }
 
   const item = { ...sanitized, id: makeId(resource) };
-  collection.push(item);
-  await writeStore(store);
+  await insertItem(resource, item);
 
   return NextResponse.json({ ok: true, item });
 }
@@ -244,8 +251,10 @@ export async function PUT(
     return NextResponse.json({ error: validationError }, { status: 400 });
   }
 
-  collection[index] = item;
-  await writeStore(store);
+  const updated = await updateItem(resource, body.id, item);
+  if (!updated) {
+    return NextResponse.json({ error: "Élément introuvable." }, { status: 404 });
+  }
 
   return NextResponse.json({ ok: true, item });
 }
@@ -273,11 +282,13 @@ export async function DELETE(
     return NextResponse.json({ error: "Identifiant d’élément manquant." }, { status: 400 });
   }
 
-  const store = await readStore();
-  const collection = store[resource] as Array<Record<string, unknown>>;
-  const nextCollection = collection.filter((item) => item.id !== body.id);
-  (store as Record<string, unknown>)[resource] = nextCollection;
-  await writeStore(store);
+  const deleted =
+    resource === "messages"
+      ? await deleteMessage(body.id)
+      : await deleteItem(resource, body.id);
+  if (!deleted) {
+    return NextResponse.json({ error: "Élément introuvable." }, { status: 404 });
+  }
 
   return NextResponse.json({ ok: true, deleted: body.id });
 }

@@ -2,20 +2,24 @@
   "name": "global-advanced-consulting",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
+  },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma7 generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "prisma:generate": "prisma generate",
-    "prisma:push": "prisma db push"
+    "prisma:generate": "prisma7 generate",
+    "prisma:push": "prisma7 db push",
+    "prisma:migrate:deploy": "prisma7 migrate deploy",
+    "db:import:sqlite": "npm run prisma:generate && node scripts/import-local-sqlite.mjs"
   },
   "dependencies": {
+    "@prisma/adapter-neon": "^7.10.1",
     "@prisma/client": "^7.10.1",
-    "better-sqlite3": "^13.2.0",
     "next": "16.4.6",
     "nodemailer": "^10.6.0",
-    "prisma": "^8.0.0-rc.34",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
@@ -26,6 +30,8 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^18.0.10",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",

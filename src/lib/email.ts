@@ -19,7 +19,7 @@ function getMailerConfig() {
     port,
     user,
     pass,
-    from: process.env.MAIL_FROM ?? "GLOBAL AC <no-reply@global-ac.com>",
+    from: process.env.MAIL_FROM || "GLOBAL AC <no-reply@global-ac.com>",
   };
 }
 
@@ -63,7 +63,7 @@ async function sendMailWithFallback({
 }
 
 export async function sendContactNotification(payload: ContactEmailPayload) {
-  const to = process.env.MAIL_TO ?? process.env.ADMIN_EMAIL ?? "contact@global-ac.com";
+  const to = process.env.MAIL_TO || process.env.ADMIN_EMAIL || "contact@global-ac.com";
 
   return sendMailWithFallback({
     to,

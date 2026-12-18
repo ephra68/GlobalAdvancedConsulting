@@ -3,14 +3,13 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider = "postgresql"
 }
 
 model SiteEntry {
   id        String   @id
   resource  String
-  content   String   @db.Text
+  content   String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -24,12 +23,17 @@ model Message {
   email     String
   phone     String?
   subject   String
-  message   String   @db.Text
+  message   String
   createdAt DateTime @default(now())
 }
 
 model SiteSetting {
   key       String   @id
-  value     String   @db.Text
+  value     String
   updatedAt DateTime @updatedAt
+}
+
+model StoreMetadata {
+  key   String @id
+  value String
 }
